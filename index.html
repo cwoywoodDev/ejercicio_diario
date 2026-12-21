@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicio diario</title>
+<meta name="description" content="Una app para registrar el ejercicio de cada día y recibir recomendaciones calculadas en el navegador. Se apuntan sesiones con tipo, minutos e intensidad, se ve el resumen de la semana en barras, la racha y el avance hacia una meta semanal. Paleta de cañón: coral, lavanda y ciruela casi negra. Cada persona entra con su email y sus datos se guardan en una base de datos. Diario de entrenamiento, registro de actividad física, workout log.">
+<meta name="theme-color" content="#d77b5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf8f6,#15050a);--ink:light-dark(#15050a,#f7eef2);--soft:light-dark(#5e4652,#c3aab8);--track:#d77b5a;--field:#56345b;--lila:#856098;--line:light-dark(#e8d9df,#4a2a3c);--card:light-dark(#f4ebef,#3a182a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--track);color:#15050a;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.3) calc(25% - 2px) 25%)}
+header .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;padding-block:28px 32px;align-items:end}
+header h1{font-size:clamp(36px,5.5vw,52px)}
+#fecha{margin:6px 0 16px;font-size:18px;font-weight:600}
+.dias{display:flex;gap:8px;flex-wrap:wrap}
+.dias button{background:#15050a;color:#fff;border:0;padding:0 16px;font-weight:700}
+.dias button:disabled{opacity:.55;cursor:default}
+.login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.login input{flex:1 1 200px;min-height:44px;border:2px solid #15050a;border-radius:8px;padding:6px 12px;background:#fdf8f6;color:#15050a}
+.login button{background:#56345b;color:#fff;border:0;padding:0 16px;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.meta{background:#fdf8f6;color:#15050a;border-radius:12px;padding:20px}
+.meta-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#semMin{font-family:"Barlow Condensed",sans-serif;font-size:56px;font-weight:800;line-height:1}
+.barra{height:16px;background:#ecdfe5;border-radius:8px;overflow:hidden;margin:12px 0 10px}
+.barra i{display:block;height:100%;width:0;background:var(--field);transition:width .3s}
+.meta label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.meta input{width:96px;min-height:44px;border:2px solid #15050a;border-radius:8px;padding:6px 10px;background:#fff;color:#15050a}
+.cifras{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.cifras b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1}
+</style>
+<header>
+<div class="wrap">
+<div>
+<h1>Ejercicio diario</h1>
+<p id="fecha"></p>
+<p id="estado" role="status" style="margin:0 0 12px;font-size:15px;font-weight:600">Conectando…</p>
+<form id="login" class="login" hidden><label for="l-email" class="vh">Tu email</label><input id="l-email" type="email" required placeholder="tu@email.com" autocomplete="email"><button type="submit">Entrar con enlace</button></form>
+<div id="cuenta-box" class="login" hidden><span id="c-email" style="font-weight:600;overflow-wrap:anywhere"></span><button type="button" id="salir">Cerrar sesión</button></div>
+<div class="dias" role="group" aria-label="Cambiar de día">
+<button id="ant" type="button">← Anterior</button>
+<button id="hoy" type="button">Hoy</button>
+<button id="sig" type="button">Siguiente →</button>
+</div>
+</div>
+<div class="meta" aria-labelledby="t-meta">
+<div class="meta-top"><h2 id="t-meta" style="font-size:24px">Esta semana</h2><span id="pct" style="font-weight:700"></span></div>
+<div><span id="semMin">0</span> <span style="font-weight:600">minutos</span></div>
+<div class="barra" aria-hidden="true"><i id="barra"></i></div>
+<label>Meta semanal <input id="meta" type="number" min="10" max="2000" step="10" inputmode="numeric"> minutos</label>
+<div class="cifras">
+<span><b id="racha">0</b>días seguidos</span>
+<span><b id="semSes">0</b>sesiones</span>
+<span><b id="semFza">0</b>días de fuerza</span>
+</div>
+</div>
+</div>
+</header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 40px;padding-block:32px 48px}
+h2{font-size:30px;margin-bottom:16px}
+form{display:grid;gap:14px;background:var(--card);border-radius:12px;padding:20px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+form input,form select{min-height:44px;border:2px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tipos{display:flex;flex-wrap:wrap;gap:8px}
+.tipos button{border:2px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600}
+.tipos button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.int{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.int button{border:2px solid var(--line);background:var(--bg);font-weight:600}
+.int button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prim{background:var(--track);color:#15050a;border:0;font-weight:700;font-size:17px}
+.sec{background:none;border:2px solid var(--line);font-weight:600}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ico{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.nom{font-weight:700;font-size:17px}
+.det{font-size:14px;color:var(--soft)}
+.acc{display:flex}
+.acc button{width:44px;border:0;background:none;color:var(--soft);display:grid;place-items:center;padding:0}
+.acc button:hover{color:var(--ink);background:var(--card)}
+.crono{background:var(--field);color:#fff;border-radius:12px;padding:20px;margin-bottom:20px}
+.crono-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#c-ej{font-size:15px;color:#e8d7ea}
+.reloj{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(56px,9vw,84px);line-height:1;margin:10px 0 16px;font-variant-numeric:tabular-nums}
+.c-btns{display:flex;flex-wrap:wrap;gap:8px}
+.c-btns button{border:0;padding:0 18px;font-weight:700}
+#c-start{background:var(--track);color:#15050a;min-width:120px}
+#c-fin{background:#fdf8f6;color:#15050a}
+#c-desc{background:none;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.c-btns button:disabled{opacity:.45;cursor:default}
+.vacio{display:block;color:var(--soft);padding:20px 0}
+.total{display:flex;justify-content:space-between;font-weight:700;padding-top:12px;border-top:2px solid var(--ink);margin-top:0}
+</style>
+<main>
+<div class="wrap">
+<section aria-labelledby="t-reg">
+<h2 id="t-reg">Registrar sesión</h2>
+<div class="crono" role="group" aria-labelledby="t-crono">
+<div class="crono-top"><h3 id="t-crono" style="font-size:24px">Cronómetro</h3><span id="c-ej">Usa el tipo y la intensidad elegidos abajo</span></div>
+<div id="c-tiempo" class="reloj" role="timer" aria-live="off">00:00</div>
+<div class="c-btns">
+<button type="button" id="c-start">Iniciar</button>
+<button type="button" id="c-fin" disabled>Finalizar y guardar</button>
+<button type="button" id="c-desc" disabled>Descartar</button>
+</div>
+</div>
+<form id="form">
+<div><span style="font-weight:600;font-size:15px" id="l-tipo">Tipo</span>
+<div class="tipos" id="tipos" role="group" aria-labelledby="l-tipo" style="margin-top:6px"></div></div>
+<label id="f-nombre-box" hidden>Nombre del ejercicio<input id="f-nombre" maxlength="40" placeholder="Pádel" autocomplete="off"></label>
+<div class="fila">
+<label>Minutos<input id="f-min" type="number" min="1" max="600" required inputmode="numeric" placeholder="30"></label>
+<label>Series × reps<input id="f-rep" placeholder="3 × 12" maxlength="20" autocomplete="off"></label>
+</div>
+<div><span style="font-weight:600;font-size:15px" id="l-int">Intensidad</span>
+<div class="int" id="int" role="group" aria-labelledby="l-int" style="margin-top:6px">
+<button type="button" data-i="1" aria-pressed="false">Suave</button>
+<button type="button" data-i="2" aria-pressed="true">Moderada</button>
+<button type="button" data-i="3" aria-pressed="false">Intensa</button>
+</div></div>
+<label>Nota<input id="f-nota" maxlength="120" placeholder="Rodaje por el parque" autocomplete="off"></label>
+<button class="prim" type="submit" id="f-btn">Guardar sesión</button>
+<button class="sec" type="button" id="f-cancel" hidden>Cancelar edición</button>
+</form>
+
+<h2 style="margin-top:32px" id="t-dia">Sesiones del día</h2>
+<ul id="ul"></ul>
+<div class="total" id="totDia" hidden><span>Total del día</span><span id="totMin"></span></div>
+</section>
+
+<style>
+.recs{display:grid;gap:12px}
+.rec{border-radius:12px;padding:16px 18px;background:var(--card)}
+.rec h3{font-size:22px;margin-bottom:4px}
+.rec p{margin:0;font-size:16px}
+.rec.top{background:var(--field);color:#fff}
+.rec.top .det{color:#e8d7ea}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:8px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.col i{width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--track);min-height:3px}
+.col.vac i{background:var(--line)}
+.col span{font-size:13px;color:var(--soft);font-weight:600}
+.col b{font-size:13px}
+.col.act span{color:var(--ink)}
+.aviso{font-size:14px;color:var(--soft);margin:16px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;font-weight:600;max-width:calc(100% - 32px)}
+#toast button{background:var(--track);color:#15050a;border:0;font-weight:700;padding:0 14px}
+</style>
+<section aria-labelledby="t-rec">
+<h2 id="t-rec">Recomendaciones</h2>
+<div class="recs" id="recs" aria-live="polite"></div>
+<h2 style="margin-top:32px">Últimos 7 días</h2>
+<div class="sem" id="sem"></div>
+<p class="aviso">Recomendaciones generales calculadas con tus registros en este navegador; no sustituyen el consejo de un médico o entrenador. Si notas dolor en el pecho, mareo o falta de aire fuera de lo normal, para y consulta.</p>
+</section>
+</div>
+</main>
+<div id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="deshacer">Deshacer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const KEY='ejercicio-diario-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const suma=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const hoyIso=()=>iso(new Date());
+const TIPOS=[
+ {id:'correr',n:'Correr',c:'#b8573a',g:'cardio'},
+ {id:'caminar',n:'Caminar',c:'#8a4f36',g:'cardio'},
+ {id:'bici',n:'Bici',c:'#856098',g:'cardio'},
+ {id:'nadar',n:'Nadar',c:'#4f3d86',g:'cardio'},
+ {id:'fuerza',n:'Fuerza',c:'#56345b',g:'fuerza'},
+ {id:'yoga',n:'Yoga y movilidad',c:'#3a182a',g:'movilidad'},
+ {id:'otro',n:'Otro',c:'#6e5a66',g:'cardio'}
+];
+const T=id=>TIPOS.find(t=>t.id===id)||TIPOS[6];
+const INT={1:'Suave',2:'Moderada',3:'Intensa'};
+
+const LOCAL=KEY,MIG=KEY+'-migrado';
+let datos={meta:150,ses:[]};
+try{const r=localStorage.getItem(LOCAL);if(r)datos=Object.assign(datos,JSON.parse(r))}catch(e){}
+datos.ses=datos.ses.map(x=>({...x,id:String(x.id)}));
+let dia=hoyIso(),tipo='correr',inten=2,editando=null,ultimo=null,tt;
+let modo='conectando',sb=null,uid=null,actual;
+const CFG=window.CONFIG||{};
+const guardarLocal=()=>{try{localStorage.setItem(LOCAL,JSON.stringify(datos))}catch(e){}};
+const estado=t=>{$('estado').textContent=t};
+const fila=x=>({id:String(x.id),dia:x.dia,tipo:x.tipo,min:x.minutos,int:x.intensidad,rep:x.rep||'',nota:x.nota||'',creada:x.creada,nombre:x.nombre||'',seg:x.segundos||null});
+const aFila=x=>({id:x.id,user_id:uid,dia:x.dia,tipo:x.tipo,minutos:x.min,intensidad:x.int,rep:x.rep||'',nota:x.nota||'',creada:x.creada||Date.now(),nombre:x.nombre||'',segundos:x.seg||null});
+function fallo(e){estado('No se ha podido guardar en la base de datos ('+((e&&e.message)||'error')+'). Se conserva en este navegador.')}
+async function escribir(x){
+  const i=datos.ses.findIndex(s=>s.id===x.id);
+  if(i<0)datos.ses.push(x);else datos.ses[i]=x;
+  guardarLocal();pintar();
+  if(modo==='nube'){const{error}=await sb.from('sesiones').upsert(aFila(x));if(error)fallo(error)}
+}
+async function borrar(id){
+  datos.ses=datos.ses.filter(s=>s.id!==id);guardarLocal();pintar();
+  if(modo==='nube'){const{error}=await sb.from('sesiones').delete().eq('id',id);if(error)fallo(error)}
+}
+async function guardarMeta(){guardarLocal();if(modo==='nube'){const{error}=await sb.from('perfiles').upsert({user_id:uid,meta:datos.meta});if(error)fallo(error)}}
+
+async function conectar(){
+  if(!window.supabase||!CFG.SUPABASE_URL||/TU-PROYECTO/.test(CFG.SUPABASE_URL)){modo='local';estado('Base de datos sin configurar (ver config.js). Guardando solo en este navegador.');return}
+  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>entrar(session),0)});
+  const{data}=await sb.auth.getSession();entrar(data.session);
+}
+async function entrar(session){
+  const id=session&&session.user?session.user.id:null;
+  if(id===actual)return;actual=id;
+  if(!id){uid=null;modo='local';$('login').hidden=false;$('cuenta-box').hidden=true;estado('Entra con tu email para guardar en la base de datos. Mientras tanto, se guarda en este navegador.');return}
+  uid=id;$('login').hidden=true;$('cuenta-box').hidden=false;$('c-email').textContent=session.user.email||'';
+  estado('Cargando tus datos…');
+  const r1=await sb.from('sesiones').select('*');
+  if(r1.error){modo='local';estado('No se pudo leer la base de datos ('+r1.error.message+'). Guardando en este navegador.');return}
+  modo='nube';
+  const nuevas=await migrar(new Set(r1.data.map(x=>String(x.id))));
+  datos.ses=r1.data.map(fila).concat(nuevas);
+  const r2=await sb.from('perfiles').select('meta').eq('user_id',uid).maybeSingle();
+  if(r2.data&&typeof r2.data.meta==='number')datos.meta=r2.data.meta;
+  guardarLocal();pintar();estado('Guardado en tu base de datos: lo verás en cualquier dispositivo.');
+}
+// sube una vez las sesiones que ya estaban en este navegador
+async function migrar(ids){
+  const k=MIG+'-'+uid;let hecho=false;try{hecho=localStorage.getItem(k)==='1'}catch(e){}
+  if(hecho)return[];
+  const viejas=datos.ses.filter(x=>x.nota!=='Ejemplo'&&!ids.has(String(x.id))).map(x=>({...x,id:String(x.id)}));
+  if(viejas.length){const{error}=await sb.from('sesiones').upsert(viejas.map(aFila));if(error){fallo(error);return[]}}
+  try{localStorage.setItem(k,'1')}catch(e){}
+  return viejas;
+}
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('l-email').value.trim();if(!email)return;
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  estado(error?'No se pudo enviar el enlace ('+error.message+').':'Te hemos enviado un enlace a '+email+'. Ábrelo en este mismo dispositivo.');
+});
+$('salir').addEventListener('click',()=>sb&&sb.auth.signOut());
+
+// lunes de la semana del día visto
+const lunes=s=>{const d=parse(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+const deDia=s=>datos.ses.filter(x=>x.dia===s);
+const minDia=s=>deDia(s).reduce((a,x)=>a+x.min,0);
+
+function racha(){let n=0,s=hoyIso();if(!deDia(s).length)s=suma(s,-1);while(deDia(s).length){n++;s=suma(s,-1)}return n}
+
+function recomendaciones(){
+  const r=[],h=dia,lu=lunes(h);
+  const semana=[...Array(7)].map((_,i)=>suma(lu,i));
+  const hechos=semana.filter(s=>s<=h);
+  const minSem=semana.reduce((a,s)=>a+minDia(s),0);
+  const restan=Math.max(0,datos.meta-minSem);
+  const diasRest=7-hechos.length+1;
+  const fzaDias=semana.filter(s=>deDia(s).some(x=>T(x.tipo).g==='fuerza')).length;
+  const ult3=[0,1,2].map(i=>suma(h,-i));
+  const intensos=ult3.filter(s=>deDia(s).some(x=>x.int===3)).length;
+  const ayer=deDia(suma(h,-1));
+  const hoy=deDia(h);
+  const ult7=[...Array(7)].map((_,i)=>suma(h,-i));
+  const ult14=[...Array(7)].map((_,i)=>suma(h,-7-i));
+  const m7=ult7.reduce((a,s)=>a+minDia(s),0),m14=ult14.reduce((a,s)=>a+minDia(s),0);
+  const tipos7=new Set(ult7.flatMap(s=>deDia(s).map(x=>T(x.tipo).g)));
+  const seguidos=(()=>{let n=0,s=h;while(deDia(s).length){n++;s=suma(s,-1)}return n})();
+
+  // principal: qué hacer hoy
+  let top;
+  if(intensos>=2||seguidos>=6) top={t:'Hoy, descanso o algo suave',p:intensos>=2?`Llevas ${intensos} días intensos en los últimos tres. Un paseo o yoga suave ayuda a recuperar.`:`Llevas ${seguidos} días seguidos entrenando. Un día de descanso también cuenta.`};
+  else if(fzaDias<2&&!ayer.some(x=>T(x.tipo).g==='fuerza')) top={t:'Toca fuerza',p:`Esta semana llevas ${fzaDias} día${fzaDias===1?'':'s'} de fuerza. Lo habitual es buscar al menos dos, trabajando los grandes grupos musculares.`};
+  else if(restan>0) {const m=Math.ceil(restan/Math.max(1,diasRest)/5)*5;top={t:`Unos ${m} minutos de cardio`,p:`Te faltan ${restan} minutos para tu meta semanal. Repartidos en lo que queda de semana, salen unos ${m} al día.`}}
+  else top={t:'Meta cumplida',p:'Ya has llegado a tu meta de la semana. Mantén la constancia con algo que te apetezca o descansa.'};
+  if(hoy.length&&dia===hoyIso()) top.p=`Hoy ya llevas ${minDia(h)} minutos. `+top.p;
+  r.push({...top,top:true});
+
+  if(m14>0&&m7>m14*1.3&&m7-m14>30) r.push({t:'Sube poco a poco',p:`Esta semana suma ${m7} minutos frente a ${m14} la anterior. Aumentar de forma gradual reduce el riesgo de lesión.`});
+  if(!tipos7.has('movilidad')&&datos.ses.length>2) r.push({t:'Añade movilidad',p:'En los últimos 7 días no hay sesiones de yoga o estiramientos. 10 minutos después de entrenar ya ayudan.'});
+  if(tipos7.size===1&&m7>0) r.push({t:'Varía la actividad',p:'Los últimos días has hecho siempre el mismo tipo de ejercicio. Combinar cardio, fuerza y movilidad equilibra el trabajo.'});
+  const r0=racha();
+  if(r0>=3) r.push({t:`Racha de ${r0} días`,p:'Buen ritmo. Recuerda que un día de descanso no rompe el hábito.'});
+  if(!datos.ses.length) r.push({t:'Empieza por algo fácil',p:'Registra tu primera sesión, aunque sea un paseo de 10 minutos.'});
+  return {r,minSem,fzaDias,ses:semana.reduce((a,s)=>a+deDia(s).length,0)};
+}
+
+function pintar(){
+  const d=parse(dia);
+  $('fecha').textContent=(dia===hoyIso()?'Hoy, ':'')+d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  $('hoy').disabled=dia===hoyIso();$('sig').disabled=dia>=hoyIso();
+  $('t-dia').textContent=dia===hoyIso()?'Sesiones de hoy':'Sesiones del día';
+  if(document.activeElement!==$('meta'))$('meta').value=datos.meta;
+  $('tipos').innerHTML=TIPOS.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===tipo}">${t.n}</button>`).join('');
+  $('f-nombre-box').hidden=tipo!=='otro';
+  document.querySelectorAll('#int button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===inten));
+  const ses=deDia(dia);
+  $('ul').innerHTML=ses.length?ses.map(x=>{const t=T(x.tipo),nm=x.tipo==='otro'&&x.nombre?x.nombre:t.n;return`<li data-id="${x.id}"><span class="ico" style="background:${t.c}" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>
+<div><div class="nom">${esc(nm)} · ${x.min} min</div><div class="det">${x.seg&&Math.max(1,Math.round(x.seg/60))===x.min?'Cronometrado '+fmt(x.seg*1000)+' · ':''}${INT[x.int]}${x.rep?' · '+esc(x.rep):''}${x.nota?' · '+esc(x.nota):''}</div></div>
+<div class="acc"><button type="button" data-a="edit" aria-label="Editar ${esc(nm)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button type="button" data-a="del" aria-label="Borrar ${esc(nm)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></li>`}).join(''):`<li class="vacio">Sin sesiones este día.</li>`;
+  $('totDia').hidden=!ses.length;$('totMin').textContent=minDia(dia)+' min';
+  const R=recomendaciones();
+  $('semMin').textContent=R.minSem;
+  const pct=Math.round(R.minSem/datos.meta*100);
+  $('pct').textContent=pct+' % de la meta';
+  $('barra').style.width=Math.min(100,pct)+'%';
+  $('racha').textContent=racha();$('semSes').textContent=R.ses;$('semFza').textContent=R.fzaDias;
+  $('recs').innerHTML=R.r.map(x=>`<div class="rec${x.top?' top':''}"><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>`).join('');
+  const sem=[...Array(7)].map((_,i)=>suma(dia,i-6));
+  const max=Math.max(30,...sem.map(minDia));
+  $('sem').innerHTML=sem.map(s=>{const m=minDia(s);return`<div class="col${m?'':' vac'}${s===dia?' act':''}" title="${m} minutos"><b>${m||''}</b><i style="height:${Math.max(2,m/max*100)}%"></i><span>${parse(s).toLocaleDateString('es-ES',{weekday:'short'}).slice(0,2)}</span></div>`}).join('');
+}
+
+function aviso(msg,deshacer){ultimo=deshacer;$('toast-t').textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;ultimo=null},6000)}
+function reset(){editando=null;$('f-nombre').value='';$('f-min').value='';$('f-rep').value='';$('f-nota').value='';$('f-btn').textContent='Guardar sesión';$('f-cancel').hidden=true}
+
+$('tipos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tipo=b.dataset.t;pintar()}});
+$('int').addEventListener('click',e=>{const b=e.target.closest('button');if(b){inten=+b.dataset.i;pintar()}});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const min=Math.round(+$('f-min').value);if(!(min>0))return;
+  const v={tipo,nombre:tipo==='otro'?$('f-nombre').value.trim():'',min,int:inten,rep:$('f-rep').value.trim(),nota:$('f-nota').value.trim()};
+  if(editando){const old=datos.ses.find(x=>x.id===editando);const antes={...old};escribir({...old,...v});aviso('Sesión editada',()=>escribir(antes))}
+  else escribir({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dia,creada:Date.now(),...v});
+  reset();
+});
+$('f-cancel').addEventListener('click',reset);
+$('ul').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.closest('li').dataset.id,x=datos.ses.find(s=>s.id===id);if(!x)return;
+  if(b.dataset.a==='del'){const antes={...x};borrar(id);aviso('Sesión borrada',()=>escribir(antes))}
+  else{editando=id;tipo=x.tipo;inten=x.int;$('f-min').value=x.min;$('f-rep').value=x.rep||'';$('f-nombre').value=x.nombre||'';$('f-nota').value=x.nota||'';$('f-btn').textContent='Guardar cambios';$('f-cancel').hidden=false;pintar();$('f-min').focus()}
+});
+$('meta').addEventListener('change',()=>{const v=Math.round(+$('meta').value);if(v>=10&&v!==datos.meta){datos.meta=v;guardarMeta()}pintar()});
+$('ant').addEventListener('click',()=>{dia=suma(dia,-1);reset();pintar()});
+$('sig').addEventListener('click',()=>{if(dia<hoyIso()){dia=suma(dia,1);reset();pintar()}});
+$('hoy').addEventListener('click',()=>{dia=hoyIso();reset();pintar()});
+$('deshacer').addEventListener('click',()=>{if(ultimo){const f=ultimo;ultimo=null;f()}$('toast').hidden=true});
+addEventListener('storage',e=>{if(e.key===KEY&&modo!=='nube'){try{datos=Object.assign({meta:150,ses:[]},JSON.parse(e.newValue))}catch(x){}pintar()}});
+
+// cronómetro: guarda la sesión al finalizar con el tipo e intensidad del momento en que empezó
+const CK=KEY+'-crono';
+let crono={inicio:null,acum:0,tipo:null,int:null,dia:null};
+try{crono=Object.assign(crono,JSON.parse(localStorage.getItem(CK))||{})}catch(e){}
+const gCrono=()=>{try{localStorage.setItem(CK,JSON.stringify(crono))}catch(e){}};
+const trans=()=>crono.acum+(crono.inicio?Date.now()-crono.inicio:0);
+const fmt=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,q=n=>String(n).padStart(2,'0');return(h?h+':'+q(m):q(m))+':'+q(x)};
+function pintarCrono(){
+  const activo=!!crono.inicio||crono.acum>0;
+  $('c-tiempo').textContent=fmt(trans());
+  $('c-start').textContent=crono.inicio?'Pausar':(crono.acum?'Reanudar':'Iniciar');
+  $('c-fin').disabled=!activo;$('c-desc').disabled=!activo;
+  $('c-ej').textContent=activo?(crono.inicio?'En marcha: ':'En pausa: ')+(crono.tipo==='otro'&&crono.nombre?crono.nombre:T(crono.tipo).n)+' · '+INT[crono.int]:'Usa el tipo y la intensidad elegidos abajo';
+}
+$('c-start').addEventListener('click',()=>{
+  if(crono.inicio){crono.acum+=Date.now()-crono.inicio;crono.inicio=null}
+  else{if(!crono.acum){crono.nombre=tipo==='otro'?$('f-nombre').value.trim():'';crono.tipo=tipo;crono.int=inten;crono.dia=hoyIso()}crono.inicio=Date.now()}
+  gCrono();pintarCrono();
+});
+$('c-fin').addEventListener('click',()=>{
+  const seg=Math.round(trans()/1000);if(seg<1)return;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const d=crono.dia||hoyIso();
+  escribir({id,dia:d,creada:Date.now(),tipo:crono.tipo||tipo,nombre:crono.nombre||'',min:Math.max(1,Math.round(seg/60)),int:crono.int||inten,rep:$('f-rep').value.trim(),nota:$('f-nota').value.trim(),seg});
+  crono={inicio:null,acum:0,tipo:null,int:null,dia:null};gCrono();
+  $('f-rep').value='';$('f-nota').value='';
+  if(dia!==d){dia=d;pintar()}
+  pintarCrono();aviso('Sesión de '+fmt(seg*1000)+' guardada',()=>borrar(id));
+});
+$('c-desc').addEventListener('click',()=>{
+  const antes={...crono,acum:trans(),inicio:null};
+  crono={inicio:null,acum:0,tipo:null,int:null,dia:null};gCrono();pintarCrono();
+  aviso('Cronómetro descartado',()=>{crono=antes;gCrono();pintarCrono()});
+});
+setInterval(()=>{if(crono.inicio)$('c-tiempo').textContent=fmt(trans())},250);
+pintarCrono();
+
+pintar();conectar();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
