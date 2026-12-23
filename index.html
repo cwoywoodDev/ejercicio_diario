@@ -31,7 +31,8 @@ button{cursor:pointer;min-height:44px;border-radius:8px}
 
 <style>
 header{background:var(--track);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.3) calc(25% - 2px) 25%)}
-header .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;padding-block:28px 32px;align-items:end}
+header .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;padding-block:28px 32px;align-items:start}
+.col-der{display:grid;gap:16px}
 header h1{font-size:clamp(36px,5.5vw,52px)}
 #fecha{margin:6px 0 16px;font-size:18px;font-weight:600}
 .dias{display:flex;gap:8px;flex-wrap:wrap}
@@ -65,6 +66,7 @@ header h1{font-size:clamp(36px,5.5vw,52px)}
 <button id="sig" type="button">Siguiente →</button>
 </div>
 </div>
+<div class="col-der">
 <div class="meta" aria-labelledby="t-meta">
 <div class="meta-top"><h2 id="t-meta" style="font-size:24px">Esta semana</h2><span id="pct" style="font-weight:700"></span></div>
 <div><span id="semMin">0</span> <span style="font-weight:600">minutos</span></div>
@@ -75,6 +77,53 @@ header h1{font-size:clamp(36px,5.5vw,52px)}
 <span><b id="semSes">0</b>sesiones</span>
 <span><b id="semFza">0</b>días de fuerza</span>
 </div>
+</div>
+<section class="agua" aria-labelledby="t-hid">
+<h2 id="t-hid" class="full" style="font-size:24px;margin:0">Hidratación</h2>
+<svg id="vaso" viewBox="0 0 120 170" role="img" aria-labelledby="h-desc">
+<title id="h-desc">Vaso de agua</title>
+<defs><clipPath id="vclip"><path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z"/></clipPath></defs>
+<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="var(--bg)"/>
+<g clip-path="url(#vclip)"><g id="agua-nivel" style="transform:translateY(162px)">
+<path class="ola2" d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 V200 H0 Z" fill="#6fa6bb"/>
+<path class="ola" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 V200 H0 Z" fill="#2f6d85"/>
+</g></g>
+<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<path id="gota" d="M60 -2 C60 -2 52 10 52 15 A8 8 0 0 0 68 15 C68 10 60 -2 60 -2 Z" fill="#2f6d85"/>
+</svg>
+<div class="torta">
+<svg id="torta" viewBox="0 0 64 64" role="img" aria-labelledby="t-desc"><title id="t-desc">Progreso de hidratación</title>
+<circle cx="32" cy="32" r="16" fill="none" stroke="#87175d" stroke-width="32"/>
+<circle id="t-bebido" cx="32" cy="32" r="16" fill="none" stroke="#2f6d85" stroke-width="32" stroke-dasharray="0 100.53" transform="rotate(-90 32 32)"/>
+<circle cx="32" cy="32" r="31.5" fill="none" stroke="var(--bg)" stroke-width="1"/>
+</svg>
+<ul class="t-ley"><li><em style="background:#2f6d85"></em>Bebido <b id="t-pb">0 %</b></li><li><em style="background:#87175d"></em>Falta <b id="t-pf">100 %</b></li></ul>
+</div>
+<div>
+<p class="h-lab">Total bebido · ideal sugerido</p>
+<p class="h-num" aria-live="polite"><span id="h-ml">0</span> <small>/ <span id="h-total">2000</span> ml</small></p>
+<p id="h-falta"></p>
+<div class="h-btns">
+<button type="button" data-ml="250">+ Vaso 250 ml</button>
+<button type="button" data-ml="500">+ Botella 500 ml</button>
+</div>
+</div>
+<div class="full">
+<div class="h-ideal"><strong>Ideal sugerido <span id="h-dia"></span></strong><ul id="h-desglose"></ul></div>
+<p id="h-aviso" class="h-aviso" role="status" hidden></p>
+<h3>Tomas del día</h3>
+<div class="h-linea" id="h-linea" aria-hidden="true"></div>
+<div class="h-ley" aria-hidden="true"><span><em></em>Agua</span><span><em class="s"></em>Fin de una sesión</span></div>
+<ul id="h-lista"></ul>
+<form id="h-form">
+<label>Cantidad (ml)<input id="h-f-ml" type="number" min="10" max="3000" step="10" inputmode="numeric" placeholder="330"></label>
+<label>Hora<input id="h-f-hora" type="time"></label>
+<button type="submit" id="h-f-btn">Añadir toma</button>
+<button type="button" id="h-cancel" hidden>Cancelar</button>
+</form>
+<label class="h-meta">Meta base <input id="h-meta" type="number" min="500" max="8000" step="100" inputmode="numeric"> ml al día, sin ejercicio</label>
+</div>
+</section>
 </div>
 </div>
 </header>
@@ -191,22 +240,58 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .m-fav .m-n{padding:0 12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m-fav .m-x{width:44px;color:var(--soft)}
 .m-fav .m-x:hover{background:var(--card);color:var(--ink)}
-.agua{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--card);border-radius:12px;padding:18px}
-@media(max-width:420px){.agua{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.agua{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:16px 20px;align-items:center;background:#f8f6f9;color:#112e3f;border-radius:12px;padding:20px;--card:#efeaf2;--bg:#ffffff;--ink:#112e3f;--soft:#4d5466;--line:#dcd4e2}
+.torta{display:grid;gap:8px;justify-items:center}
+#torta{width:96px;height:96px;display:block}
+#t-bebido{transition:stroke-dasharray .9s cubic-bezier(.3,1.2,.5,1)}
+.t-ley{list-style:none;margin:0;padding:0;border:0;font-size:13px}
+.t-ley li{display:flex;align-items:center;gap:6px;border:0;padding:1px 0;white-space:nowrap}
+.t-ley em{width:10px;height:10px;border-radius:50%;display:inline-block}
+.agua .full{grid-column:1/-1}
+@media(max-width:560px){.agua{grid-template-columns:auto auto}.agua>div:not(.torta):not(.full){grid-column:1/-1}}
 #vaso{width:110px;height:auto;display:block;overflow:visible}
 #agua-nivel{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
 .ola{animation:ola 3.2s linear infinite}.ola2{animation:ola 4.6s linear infinite reverse}
 @keyframes ola{from{transform:translateX(0)}to{transform:translateX(-60px)}}
 #gota{opacity:0}#gota.cae{animation:cae .7s ease-in}
 @keyframes cae{0%{opacity:1;transform:translateY(-36px)}85%{opacity:1}100%{opacity:0;transform:translateY(70px)}}
+.h-lab{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
 .h-num{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:800;line-height:1}
 .h-num small{font-size:20px;color:var(--soft)}
-#h-extra{margin:6px 0 12px;font-size:15px;color:var(--soft)}
+#h-falta{margin:6px 0 12px;font-weight:700}
+#h-falta.ok{color:var(--lila)}
 .h-btns{display:flex;flex-wrap:wrap;gap:8px}
-.h-btns button{border:0;padding:0 14px;font-weight:700;background:var(--lila);color:#fff}
-.h-btns #h-menos{background:none;border:2px solid var(--line);color:var(--ink)}
-.h-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:15px;font-weight:600}
+.h-btns button,#h-form button{border:0;padding:0 14px;font-weight:700;background:var(--lila);color:#fff}
+.h-ideal{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.h-ideal ul{list-style:none;margin:6px 0 0;padding:0;border:0}
+.h-ideal li{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}
+.h-ideal li.tot{border-top:2px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
+.h-linea{position:relative;height:46px;margin:6px 6px 22px;border-bottom:2px solid var(--line)}
+.h-linea i{position:absolute;bottom:0;transform:translateX(-50%);border-radius:50% 50% 50% 50%;background:var(--lila)}
+.h-linea b{position:absolute;bottom:0;transform:translateX(-50%);width:4px;height:34px;background:var(--track);border-radius:2px}
+.h-linea span{position:absolute;top:100%;transform:translateX(-50%);font-size:12px;color:var(--soft);padding-top:2px}
+.h-ley{display:flex;gap:14px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.h-ley em{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lila);margin-right:5px;font-style:normal}
+.h-ley em.s{border-radius:2px;width:4px;height:12px;background:var(--track)}
+.h-aviso{background:var(--track);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;margin:10px 0 0}
+.agua h3{font-size:20px;margin:16px 0 4px}
+#h-lista{margin:0;border-top:1px solid var(--line)}
+#h-lista li{grid-template-columns:64px minmax(0,1fr) auto;padding:6px 0}
+#h-lista .hr{font-weight:700;font-variant-numeric:tabular-nums}
+#h-lista .ctx{font-size:14px;color:var(--soft)}
+#h-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:12px}
+#h-form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#h-form input{width:110px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+#h-cancel{background:none!important;border:2px solid var(--line)!important;color:var(--ink)!important}
+.h-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:15px;font-weight:600}
 .h-meta input{width:96px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.h-sem{display:grid;gap:6px;margin-top:8px}
+.h-sem div{display:grid;grid-template-columns:56px minmax(0,1fr) 128px;gap:10px;align-items:center;font-size:14px}
+.h-sem .bar{height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+.h-sem .bar i{display:block;height:100%;background:var(--lila);border-radius:6px}
+.h-sem .bar i.ok{background:var(--field)}
+.h-sem .v{text-align:end;font-variant-numeric:tabular-nums;color:var(--soft)}
+.h-sem .act{font-weight:700}.h-sem .act .v{color:var(--ink)}
 .recup{background:var(--track);color:#fff;border-radius:12px;padding:20px;margin-bottom:20px}
 .recup h3{font-size:26px}
 .recup .sub{margin:4px 0 12px;font-weight:600}
@@ -221,34 +306,12 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 #toast button{background:var(--track);color:#fff;border:0;font-weight:700;padding:0 14px}
 </style>
 <section aria-labelledby="t-rec">
-<h2 id="t-hid">Hidratación</h2>
-<div class="agua" role="group" aria-labelledby="t-hid" style="margin-bottom:32px">
-<svg id="vaso" viewBox="0 0 120 170" role="img" aria-labelledby="h-desc">
-<title id="h-desc">Vaso de agua</title>
-<defs><clipPath id="vclip"><path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z"/></clipPath></defs>
-<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="var(--bg)"/>
-<g clip-path="url(#vclip)"><g id="agua-nivel" style="transform:translateY(162px)">
-<path class="ola2" d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 V200 H0 Z" fill="#6fa6bb"/>
-<path class="ola" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 V200 H0 Z" fill="#2f6d85"/>
-</g></g>
-<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
-<path id="gota" d="M60 -2 C60 -2 52 10 52 15 A8 8 0 0 0 68 15 C68 10 60 -2 60 -2 Z" fill="#2f6d85"/>
-</svg>
-<div>
-<p class="h-num" aria-live="polite"><span id="h-ml">0</span> <small>/ <span id="h-total">2000</span> ml</small></p>
-<p id="h-extra"></p>
-<div class="h-btns">
-<button type="button" data-ml="250">+ Vaso 250 ml</button>
-<button type="button" data-ml="500">+ Botella 500 ml</button>
-<button type="button" id="h-menos" data-ml="-250" aria-label="Quitar 250 ml">− 250</button>
-</div>
-<label class="h-meta">Meta base <input id="h-meta" type="number" min="500" max="8000" step="100" inputmode="numeric"> ml al día</label>
-</div>
-</div>
 <h2 id="t-rec">Recomendaciones</h2>
 <div class="recs" id="recs" aria-live="polite"></div>
 <h2 style="margin-top:32px">Últimos 7 días</h2>
 <div class="sem" id="sem"></div>
+<h3 style="font-size:22px;margin-top:20px">Agua: bebido / ideal</h3>
+<div class="h-sem" id="h-sem"></div>
 <h2 style="margin-top:32px" id="t-mus">Música</h2>
 <form id="m-form" class="m-form" aria-labelledby="t-mus">
 <label for="m-url" class="vh">Enlace de YouTube</label>
@@ -448,9 +511,9 @@ $('ul').addEventListener('click',e=>{
   else{editando=id;tipo=x.tipo;inten=x.int;$('f-min').value=x.min;$('f-rep').value=x.rep||'';$('f-nombre').value=x.nombre||'';$('f-nota').value=x.nota||'';$('f-btn').textContent='Guardar cambios';$('f-cancel').hidden=false;pintar();$('f-min').focus()}
 });
 $('meta').addEventListener('change',()=>{const v=Math.round(+$('meta').value);if(v>=10&&v!==datos.meta){datos.meta=v;guardarMeta()}pintar()});
-$('ant').addEventListener('click',()=>{dia=suma(dia,-1);reset();pintar()});
-$('sig').addEventListener('click',()=>{if(dia<hoyIso()){dia=suma(dia,1);reset();pintar()}});
-$('hoy').addEventListener('click',()=>{dia=hoyIso();reset();pintar()});
+$('ant').addEventListener('click',()=>{dia=suma(dia,-1);reset();editToma=null;pintar();resetToma()});
+$('sig').addEventListener('click',()=>{if(dia<hoyIso()){dia=suma(dia,1);reset();editToma=null;pintar();resetToma()}});
+$('hoy').addEventListener('click',()=>{dia=hoyIso();reset();editToma=null;pintar();resetToma()});
 $('deshacer').addEventListener('click',()=>{if(ultimo){const f=ultimo;ultimo=null;f()}$('toast').hidden=true});
 addEventListener('storage',e=>{if(e.key===KEY&&modo!=='nube'){try{datos=Object.assign({meta:150,ses:[]},JSON.parse(e.newValue))}catch(x){}pintar()}});
 
@@ -550,50 +613,129 @@ $('m-favs').addEventListener('click',e=>{
 $('m-url').value=mus.ultima||'';
 pintarFavs();
 
-// hidratación: ml por día y meta base; la meta del día sube con el ejercicio
+// hidratación: cada toma guarda día, hora y ml; el ideal del día = meta base + extra por cada sesión
 const AK=KEY+'-agua';
-let agua={hid:{},meta:2000};
+let agua={hid:{},meta:2000,tomas:[]};
 try{agua=Object.assign(agua,JSON.parse(localStorage.getItem(AK))||{})}catch(e){}
+if(!Array.isArray(agua.tomas))agua.tomas=[];
 const gAguaLocal=()=>{try{localStorage.setItem(AK,JSON.stringify(agua))}catch(e){}};
 const r50=n=>Math.round(n/50)*50;
 const FACT={1:.6,2:.8,3:1};
-const extraAgua=d=>deDia(d).reduce((a,x)=>a+r50(x.min/60*600*(FACT[x.int]||.8)),0);
 const fmtMl=n=>n.toLocaleString('es-ES');
-let llenoAvisado={};
-function pintarAgua(){
-  const ml=agua.hid[dia]||0,extra=extraAgua(dia),total=agua.meta+extra,f=Math.min(1,ml/total);
-  $('h-ml').textContent=fmtMl(ml);$('h-total').textContent=fmtMl(total);
-  $('h-extra').textContent=extra?`Incluye ${fmtMl(extra)} ml extra por tu ejercicio de ${dia===hoyIso()?'hoy':'ese día'}.`:'Bebe a lo largo del día, sin esperar a tener sed.';
-  $('agua-nivel').style.transform=`translateY(${162-f*150}px)`;
-  $('h-desc').textContent=`Vaso de agua lleno al ${Math.round(f*100)} %`;
-  $('h-menos').disabled=!ml;
-  if(document.activeElement!==$('h-meta'))$('h-meta').value=agua.meta;
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const amin=h=>{const[a,b]=String(h||'').split(':').map(Number);return a*60+b};
+const nomSes=x=>x.tipo==='otro'&&x.nombre?x.nombre:T(x.tipo).n;
+const extraSes=x=>r50(x.min/60*600*(FACT[x.int]||.8));
+const extraAgua=d=>deDia(d).reduce((a,x)=>a+extraSes(x),0);
+const ideal=d=>agua.meta+extraAgua(d);
+const tomasDia=d=>agua.tomas.filter(t=>t.dia===d).sort((a,b)=>amin(a.hora)-amin(b.hora));
+const totalDia=d=>(agua.hid[d]||0)+tomasDia(d).reduce((a,t)=>a+t.ml,0);
+const finSes=x=>x.creada&&iso(new Date(x.creada))===x.dia?amin(hm(new Date(x.creada))):null;
+let llenoAvisado={},editToma=null;
+function contexto(t){
+  const m=amin(t.hora);let mejor=null;
+  for(const x of deDia(t.dia)){const f=finSes(x);if(f!==null&&m>=f&&m-f<=120&&(!mejor||f>mejor.f))mejor={f,x}}
+  return mejor?'después de '+nomSes(mejor.x):'';
 }
-const tAgua={};
-function guardarAgua(d){
-  gAguaLocal();
-  if(modo!=='nube')return;
-  clearTimeout(tAgua[d]);
-  tAgua[d]=setTimeout(async()=>{const{error}=await sb.from('hidratacion').upsert({user_id:uid,dia:d,ml:agua.hid[d]||0});if(error)fallo(error)},700);
+function pintarAgua(){
+  const ml=totalDia(dia),tot=ideal(dia),f=Math.min(1,ml/tot);
+  $('h-ml').textContent=fmtMl(ml);$('h-total').textContent=fmtMl(tot);
+  const falta=tot-ml;
+  $('h-falta').textContent=falta>0?`Te faltan ${fmtMl(falta)} ml`:'¡Ideal del día cumplido!';
+  $('h-falta').className=falta>0?'':'ok';
+  $('agua-nivel').style.transform=`translateY(${162-f*150}px)`;
+  const C=2*Math.PI*16;$('t-bebido').setAttribute('stroke-dasharray',`${(f*C).toFixed(2)} ${C.toFixed(2)}`);
+  $('t-pb').textContent=Math.round(f*100)+' %';$('t-pf').textContent=Math.max(0,100-Math.round(f*100))+' %';
+  $('t-desc').textContent=`Bebido ${Math.round(f*100)} %, falta ${Math.max(0,100-Math.round(f*100))} % del ideal del día`;
+  $('h-desc').textContent=`Vaso de agua lleno al ${Math.round(f*100)} %`;
+  $('h-dia').textContent=dia===hoyIso()?'para hoy':'para ese día';
+  const filas=[`<li><span>Meta base</span><span>${fmtMl(agua.meta)} ml</span></li>`]
+    .concat(deDia(dia).map(x=>`<li><span>+ ${esc(nomSes(x))} · ${x.min} min · ${INT[x.int].toLowerCase()}</span><span>${fmtMl(extraSes(x))} ml</span></li>`));
+  if(!deDia(dia).length)filas.push('<li><span>Sin sesiones de ejercicio</span><span>+ 0 ml</span></li>');
+  filas.push(`<li class="tot"><span>Ideal sugerido</span><span>${fmtMl(tot)} ml</span></li>`);
+  $('h-desglose').innerHTML=filas.join('');
+  const ts=tomasDia(dia),pos=m=>Math.max(0,Math.min(100,(m-360)/1080*100));
+  $('h-linea').innerHTML=[6,12,18,24].map(h=>`<span style="left:${pos(h*60)}%">${h}:00</span>`).join('')
+    +deDia(dia).map(finSes).filter(m=>m!==null).map(m=>`<b style="left:${pos(m)}%"></b>`).join('')
+    +ts.map(t=>{const z=Math.round(10+Math.min(t.ml,1000)/1000*18);return`<i style="left:${pos(amin(t.hora))}%;width:${z}px;height:${z}px" title="${esc(t.hora)} · ${t.ml} ml"></i>`}).join('');
+  const leg=agua.hid[dia]||0;
+  $('h-lista').innerHTML=(leg?`<li data-legado="1"><span class="hr">—</span><div>${fmtMl(leg)} ml<div class="ctx">registrado antes, sin hora</div></div><div class="acc"><button type="button" data-a="del" aria-label="Borrar registro sin hora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></li>`:'')
+    +(ts.length?ts.map(t=>{const c=contexto(t);return`<li data-id="${esc(t.id)}"><span class="hr">${esc(t.hora)}</span><div>${fmtMl(t.ml)} ml${c?`<div class="ctx">${esc(c)}</div>`:''}</div><div class="acc"><button type="button" data-a="edit" aria-label="Editar toma de las ${esc(t.hora)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button type="button" data-a="del" aria-label="Borrar toma de las ${esc(t.hora)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></li>`}).join(''):(leg?'':'<li class="vacio">Aún no hay tomas este día.</li>'));
+  if(document.activeElement!==$('h-meta'))$('h-meta').value=agua.meta;
+  if(!editToma&&document.activeElement!==$('h-f-hora'))$('h-f-hora').value=dia===hoyIso()?hm(new Date()):'';
+  const sem=[...Array(7)].map((_,k)=>suma(dia,k-6));
+  $('h-sem').innerHTML=sem.map(d=>{const b=totalDia(d),id=ideal(d),p=Math.min(100,b/id*100);return`<div class="${d===dia?'act':''}"><span>${parse(d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}</span><span class="bar"><i class="${b>=id?'ok':''}" style="width:${p}%"></i></span><span class="v">${fmtMl(b)} / ${fmtMl(id)}${b>=id?' ✓':''}</span></div>`}).join('');
+  avisoAgua();
+}
+function avisoAgua(){
+  const el=$('h-aviso');
+  if(dia!==hoyIso()){el.hidden=true;return}
+  const ahora=amin(hm(new Date()));
+  if(ahora<540||ahora>1320||totalDia(dia)>=ideal(dia)){el.hidden=true;return}
+  const prev=tomasDia(dia).map(t=>amin(t.hora)).filter(m=>m<=ahora);
+  const ult=prev.length?Math.max(...prev):null;
+  if(ult===null&&!(agua.hid[dia]>0)){el.textContent='Aún no has registrado agua hoy. Empieza con un vaso.';el.hidden=false;return}
+  if(ult!==null&&ahora-ult>=180){const h=Math.floor((ahora-ult)/60);el.textContent=`Llevas más de ${h} h sin beber (última toma a las ${String(Math.floor(ult/60)).padStart(2,'0')}:${String(ult%60).padStart(2,'0')}).`;el.hidden=false;return}
+  el.hidden=true;
+}
+setInterval(()=>{if(dia===hoyIso())avisoAgua()},60000);
+async function guardarToma(t){
+  const i=agua.tomas.findIndex(x=>x.id===t.id);
+  if(i<0)agua.tomas.push(t);else agua.tomas[i]=t;
+  t.pend=true;gAguaLocal();pintarAgua();
+  if(modo==='nube'){const{error}=await sb.from('tomas').upsert({id:t.id,user_id:uid,dia:t.dia,hora:t.hora,ml:t.ml,creada:t.creada});
+    if(error)fallo(error);else{delete t.pend;gAguaLocal()}}
+}
+async function borrarToma(id){
+  agua.tomas=agua.tomas.filter(x=>x.id!==id);gAguaLocal();pintarAgua();
+  if(modo==='nube'){const{error}=await sb.from('tomas').delete().eq('id',id);if(error)fallo(error)}
+}
+async function borrarLegado(d){
+  const antes=agua.hid[d]||0;agua.hid[d]=0;gAguaLocal();pintarAgua();
+  if(modo==='nube'){const{error}=await sb.from('hidratacion').upsert({user_id:uid,dia:d,ml:0});if(error)fallo(error)}
+  return antes;
 }
 async function cargarAgua(){
-  const{data,error}=await sb.from('hidratacion').select('dia,ml');
-  if(error){fallo(error);return}
-  const nube={};data.forEach(x=>nube[x.dia]=x.ml);
-  const subir=[];
-  for(const[d,ml]of Object.entries(agua.hid)){if(ml>(nube[d]||0)){nube[d]=ml;subir.push({user_id:uid,dia:d,ml})}}
-  agua.hid=nube;gAguaLocal();
-  if(subir.length){const r=await sb.from('hidratacion').upsert(subir);if(r.error)fallo(r.error)}
+  const[a,b]=await Promise.all([sb.from('hidratacion').select('dia,ml'),sb.from('tomas').select('id,dia,hora,ml,creada')]);
+  if(!a.error){const nube={};a.data.forEach(x=>nube[x.dia]=x.ml);
+    const subir=[];for(const[d,ml]of Object.entries(agua.hid)){if(ml>(nube[d]||0)){nube[d]=ml;subir.push({user_id:uid,dia:d,ml})}}
+    agua.hid=nube;if(subir.length)await sb.from('hidratacion').upsert(subir)}
+  if(b.error){fallo(b.error);return}
+  const ids=new Set(b.data.map(t=>t.id));
+  const pend=agua.tomas.filter(t=>t.pend&&!ids.has(t.id));
+  if(pend.length){const r=await sb.from('tomas').upsert(pend.map(t=>({id:t.id,user_id:uid,dia:t.dia,hora:t.hora,ml:t.ml,creada:t.creada})));if(r.error){fallo(r.error);pend.length=0}else pend.forEach(t=>delete t.pend)}
+  agua.tomas=b.data.map(t=>({id:t.id,dia:t.dia,hora:String(t.hora).slice(0,5),ml:t.ml,creada:t.creada})).concat(pend);
+  gAguaLocal();
 }
-function beber(ml){
-  const antes=agua.hid[dia]||0,ahora=Math.max(0,Math.min(20000,antes+ml));
-  if(ahora===antes)return;
-  agua.hid[dia]=ahora;guardarAgua(dia);pintarAgua();
-  if(ml>0){const g=$('gota');g.classList.remove('cae');void g.getBBox();g.classList.add('cae')}
-  const total=agua.meta+extraAgua(dia);
-  if(antes<total&&ahora>=total&&!llenoAvisado[dia]){llenoAvisado[dia]=1;aviso('¡Meta de hidratación cumplida!',null)}
+function beber(ml,d=dia,hora){
+  const antes=totalDia(d);
+  const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dia:d,hora:hora||(d===hoyIso()?hm(new Date()):'12:00'),ml,creada:Date.now()};
+  guardarToma(t);
+  const g=$('gota');g.classList.remove('cae');void g.getBBox();g.classList.add('cae');
+  const id=ideal(d);
+  if(antes<id&&antes+ml>=id&&!llenoAvisado[d]){llenoAvisado[d]=1;aviso('¡Ideal de hidratación cumplido!',()=>borrarToma(t.id))}
+  else aviso(`${fmtMl(ml)} ml a las ${t.hora}`,()=>borrarToma(t.id));
 }
+function resetToma(){editToma=null;$('h-f-ml').value='';$('h-f-btn').textContent='Añadir toma';$('h-cancel').hidden=true;$('h-f-hora').value=dia===hoyIso()?hm(new Date()):''}
 document.querySelectorAll('.h-btns button').forEach(b=>b.addEventListener('click',()=>beber(+b.dataset.ml)));
+$('h-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ml=Math.round(+$('h-f-ml').value),hora=$('h-f-hora').value;
+  if(!(ml>=10&&ml<=3000)){$('h-f-ml').focus();return}
+  if(!/^\d\d:\d\d$/.test(hora)){$('h-f-hora').focus();return}
+  if(editToma){const t=agua.tomas.find(x=>x.id===editToma);if(t){const antes={...t};guardarToma({...t,ml,hora});aviso('Toma editada',()=>guardarToma(antes))}}
+  else beber(ml,dia,hora);
+  resetToma();
+});
+$('h-cancel').addEventListener('click',resetToma);
+$('h-lista').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const li=b.closest('li');
+  if(li.dataset.legado){const d=dia,antes=await borrarLegado(d);aviso('Registro borrado',async()=>{agua.hid[d]=antes;gAguaLocal();pintarAgua();if(modo==='nube')await sb.from('hidratacion').upsert({user_id:uid,dia:d,ml:antes})});return}
+  const t=agua.tomas.find(x=>x.id===li.dataset.id);if(!t)return;
+  if(b.dataset.a==='del'){const antes={...t};borrarToma(t.id);aviso(`Toma de las ${antes.hora} borrada`,()=>guardarToma(antes))}
+  else{editToma=t.id;$('h-f-ml').value=t.ml;$('h-f-hora').value=t.hora;$('h-f-btn').textContent='Guardar cambios';$('h-cancel').hidden=false;$('h-f-ml').focus()}
+});
 $('h-meta').addEventListener('change',async()=>{
   const v=Math.round(+$('h-meta').value);
   if(v>=500&&v<=8000&&v!==agua.meta){agua.meta=v;gAguaLocal();
