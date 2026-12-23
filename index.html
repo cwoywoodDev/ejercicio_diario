@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ejercicio diario</title>
-<meta name="description" content="Una app para registrar el ejercicio de cada día y recibir recomendaciones calculadas en el navegador. Se apuntan sesiones con tipo, minutos e intensidad, se ve el resumen de la semana en barras, la racha y el avance hacia una meta semanal. Paleta de cañón: coral, lavanda y ciruela casi negra. Cada persona entra con su email y sus datos se guardan en una base de datos. Diario de entrenamiento, registro de actividad física, workout log.">
+<meta name="description" content="Una app para registrar el ejercicio de cada día y recibir recomendaciones calculadas en el navegador. Se apuntan sesiones con tipo, minutos e intensidad, se ve el resumen de la semana en barras, la racha y el avance hacia una meta semanal. Paleta de magenta, morado profundo y azul petróleo. Cada persona entra con su email y sus datos se guardan en una base de datos. Diario de entrenamiento, registro de actividad física, workout log.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#d77b5a">
+<meta name="theme-color" content="#87175d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fdf8f6,#15050a);--ink:light-dark(#15050a,#f7eef2);--soft:light-dark(#5e4652,#c3aab8);--track:#d77b5a;--field:#56345b;--lila:#856098;--line:light-dark(#e8d9df,#4a2a3c);--card:light-dark(#f4ebef,#3a182a)}
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f9,#0b2230);--ink:light-dark(#112e3f,#eef3f6);--soft:light-dark(#4d5466,#b4bfcb);--track:#87175d;--field:#3a1c4b;--lila:#2f6d85;--mauve:#7c5483;--line:light-dark(#dcd4e2,#24485b);--card:light-dark(#efeaf2,#112e3f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -30,24 +30,24 @@ button{cursor:pointer;min-height:44px;border-radius:8px}
 <body>
 
 <style>
-header{background:var(--track);color:#15050a;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.3) calc(25% - 2px) 25%)}
+header{background:var(--track);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(255,255,255,.3) calc(25% - 2px) 25%)}
 header .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;padding-block:28px 32px;align-items:end}
 header h1{font-size:clamp(36px,5.5vw,52px)}
 #fecha{margin:6px 0 16px;font-size:18px;font-weight:600}
 .dias{display:flex;gap:8px;flex-wrap:wrap}
-.dias button{background:#15050a;color:#fff;border:0;padding:0 16px;font-weight:700}
+.dias button{background:#112e3f;color:#fff;border:0;padding:0 16px;font-weight:700}
 .dias button:disabled{opacity:.55;cursor:default}
 .login{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.login input{flex:1 1 200px;min-height:44px;border:2px solid #15050a;border-radius:8px;padding:6px 12px;background:#fdf8f6;color:#15050a}
-.login button{background:#56345b;color:#fff;border:0;padding:0 16px;font-weight:700}
+.login input{flex:1 1 200px;min-height:44px;border:2px solid #fff;border-radius:8px;padding:6px 12px;background:#fff;color:#112e3f}
+.login button{background:#112e3f;color:#fff;border:0;padding:0 16px;font-weight:700}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.meta{background:#fdf8f6;color:#15050a;border-radius:12px;padding:20px}
+.meta{background:#f8f6f9;color:#112e3f;border-radius:12px;padding:20px}
 .meta-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 #semMin{font-family:"Barlow Condensed",sans-serif;font-size:56px;font-weight:800;line-height:1}
-.barra{height:16px;background:#ecdfe5;border-radius:8px;overflow:hidden;margin:12px 0 10px}
+.barra{height:16px;background:#e4dceb;border-radius:8px;overflow:hidden;margin:12px 0 10px}
 .barra i{display:block;height:100%;width:0;background:var(--field);transition:width .3s}
 .meta label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex-wrap:wrap}
-.meta input{width:96px;min-height:44px;border:2px solid #15050a;border-radius:8px;padding:6px 10px;background:#fff;color:#15050a}
+.meta input{width:96px;min-height:44px;border:2px solid #112e3f;border-radius:8px;padding:6px 10px;background:#fff;color:#112e3f}
 .cifras{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:15px}
 .cifras b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1}
 </style>
@@ -92,7 +92,7 @@ form input,form select{min-height:44px;border:2px solid var(--line);border-radiu
 .int{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .int button{border:2px solid var(--line);background:var(--bg);font-weight:600}
 .int button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.prim{background:var(--track);color:#15050a;border:0;font-weight:700;font-size:17px}
+.prim{background:var(--track);color:#fff;border:0;font-weight:700;font-size:17px}
 .sec{background:none;border:2px solid var(--line);font-weight:600}
 ul{list-style:none;margin:16px 0 0;padding:0}
 li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -104,12 +104,12 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .acc button:hover{color:var(--ink);background:var(--card)}
 .crono{background:var(--field);color:#fff;border-radius:12px;padding:20px;margin-bottom:20px}
 .crono-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-#c-ej{font-size:15px;color:#e8d7ea}
+#c-ej{font-size:15px;color:#e3d6ea}
 .reloj{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(56px,9vw,84px);line-height:1;margin:10px 0 16px;font-variant-numeric:tabular-nums}
 .c-btns{display:flex;flex-wrap:wrap;gap:8px}
 .c-btns button{border:0;padding:0 18px;font-weight:700}
-#c-start{background:var(--track);color:#15050a;min-width:120px}
-#c-fin{background:#fdf8f6;color:#15050a}
+#c-start{background:var(--lila);color:#fff;min-width:120px}
+#c-fin{background:#f8f6f9;color:#112e3f}
 #c-desc{background:none;color:#fff;border:2px solid rgba(255,255,255,.6)}
 .c-btns button:disabled{opacity:.45;cursor:default}
 .vacio{display:block;color:var(--soft);padding:20px 0}
@@ -166,7 +166,7 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .rec h3{font-size:22px;margin-bottom:4px}
 .rec p{margin:0;font-size:16px}
 .rec.top{background:var(--field);color:#fff}
-.rec.top .det{color:#e8d7ea}
+.rec.top .det{color:#e3d6ea}
 .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:8px}
 .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .col i{width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--track);min-height:3px}
@@ -178,12 +178,12 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .m-form{display:flex;flex-wrap:wrap;gap:8px}
 .m-form input{flex:1 1 200px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .m-form button,.m-acc button{border:0;padding:0 16px;font-weight:700}
-#m-play{background:var(--track);color:#15050a}
+#m-play{background:var(--track);color:#fff}
 .m-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #m-guardar{background:var(--field);color:#fff}
 #m-cerrar{background:none;border:2px solid var(--line)!important;color:var(--ink)}
 .m-err{color:#b3261e;font-weight:600;margin:8px 0 0}
-.m-player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#15050a;margin-top:14px}
+.m-player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#112e3f;margin-top:14px}
 .m-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .m-favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .m-fav{display:flex;align-items:center;border:2px solid var(--line);border-radius:8px;overflow:hidden}
@@ -207,18 +207,18 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .h-btns #h-menos{background:none;border:2px solid var(--line);color:var(--ink)}
 .h-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:15px;font-weight:600}
 .h-meta input{width:96px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
-.recup{background:var(--track);color:#15050a;border-radius:12px;padding:20px;margin-bottom:20px}
+.recup{background:var(--track);color:#fff;border-radius:12px;padding:20px;margin-bottom:20px}
 .recup h3{font-size:26px}
 .recup .sub{margin:4px 0 12px;font-weight:600}
 .recup h4{margin:12px 0 4px;font-size:16px}
 .recup ul{margin:0;padding-left:20px;border:0;list-style:disc}
 .recup li{display:list-item;border:0;padding:2px 0}
 .recup .r-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.recup .r-btns button{border:0;padding:0 16px;font-weight:700;background:#15050a;color:#fff}
-.recup .r-btns #r-cerrar{background:none;border:2px solid #15050a;color:#15050a}
+.recup .r-btns button{border:0;padding:0 16px;font-weight:700;background:#fff;color:#87175d}
+.recup .r-btns #r-cerrar{background:none;border:2px solid #fff;color:#fff}
 .recup small{display:block;margin-top:10px;font-size:13px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;font-weight:600;max-width:calc(100% - 32px)}
-#toast button{background:var(--track);color:#15050a;border:0;font-weight:700;padding:0 14px}
+#toast button{background:var(--track);color:#fff;border:0;font-weight:700;padding:0 14px}
 </style>
 <section aria-labelledby="t-rec">
 <h2 id="t-hid">Hidratación</h2>
@@ -228,11 +228,11 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 <defs><clipPath id="vclip"><path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z"/></clipPath></defs>
 <path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="var(--bg)"/>
 <g clip-path="url(#vclip)"><g id="agua-nivel" style="transform:translateY(162px)">
-<path class="ola2" d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 V200 H0 Z" fill="#b79bc8"/>
-<path class="ola" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 V200 H0 Z" fill="#856098"/>
+<path class="ola2" d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 V200 H0 Z" fill="#6fa6bb"/>
+<path class="ola" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 V200 H0 Z" fill="#2f6d85"/>
 </g></g>
 <path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
-<path id="gota" d="M60 -2 C60 -2 52 10 52 15 A8 8 0 0 0 68 15 C68 10 60 -2 60 -2 Z" fill="#856098"/>
+<path id="gota" d="M60 -2 C60 -2 52 10 52 15 A8 8 0 0 0 68 15 C68 10 60 -2 60 -2 Z" fill="#2f6d85"/>
 </svg>
 <div>
 <p class="h-num" aria-live="polite"><span id="h-ml">0</span> <small>/ <span id="h-total">2000</span> ml</small></p>
@@ -283,13 +283,13 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const suma=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const hoyIso=()=>iso(new Date());
 const TIPOS=[
- {id:'correr',n:'Correr',c:'#b8573a',g:'cardio'},
- {id:'caminar',n:'Caminar',c:'#8a4f36',g:'cardio'},
- {id:'bici',n:'Bici',c:'#856098',g:'cardio'},
- {id:'nadar',n:'Nadar',c:'#4f3d86',g:'cardio'},
- {id:'fuerza',n:'Fuerza',c:'#56345b',g:'fuerza'},
- {id:'yoga',n:'Yoga y movilidad',c:'#3a182a',g:'movilidad'},
- {id:'otro',n:'Otro',c:'#6e5a66',g:'cardio'}
+ {id:'correr',n:'Correr',c:'#87175d',g:'cardio'},
+ {id:'caminar',n:'Caminar',c:'#7c5483',g:'cardio'},
+ {id:'bici',n:'Bici',c:'#2f6d85',g:'cardio'},
+ {id:'nadar',n:'Nadar',c:'#1d5670',g:'cardio'},
+ {id:'fuerza',n:'Fuerza',c:'#3a1c4b',g:'fuerza'},
+ {id:'yoga',n:'Yoga y movilidad',c:'#112e3f',g:'movilidad'},
+ {id:'otro',n:'Otro',c:'#5a5468',g:'cardio'}
 ];
 const T=id=>TIPOS.find(t=>t.id===id)||TIPOS[6];
 const INT={1:'Suave',2:'Moderada',3:'Intensa'};
@@ -385,7 +385,7 @@ function recomendaciones(){
   // principal: qué hacer hoy
   let top;
   if(intensos>=2||seguidos>=6) top={t:'Hoy, descanso o algo suave',p:intensos>=2?`Llevas ${intensos} días intensos en los últimos tres. Un paseo o yoga suave ayuda a recuperar.`:`Llevas ${seguidos} días seguidos entrenando. Un día de descanso también cuenta.`};
-  else if(fzaDias<2&&!ayer.some(x=>T(x.tipo).g==='fuerza')) top={t:'Toca fuerza',p:`Esta semana llevas ${fzaDias} día${fzaDias===1?'':'s'} de fuerza. Lo habitual es buscar al menos dos, trabajando los grandes grupos musculares.`};
+  else if(fzaDias<2&&!ayer.some(x=>T(x.tipo).g==='fuerza')&&!hoy.some(x=>T(x.tipo).g==='fuerza')) top={t:'Toca fuerza',p:`Esta semana llevas ${fzaDias} día${fzaDias===1?'':'s'} de fuerza. Lo habitual es buscar al menos dos, trabajando los grandes grupos musculares.`};
   else if(restan>0) {const m=Math.ceil(restan/Math.max(1,diasRest)/5)*5;top={t:`Unos ${m} minutos de cardio`,p:`Te faltan ${restan} minutos para tu meta semanal. Repartidos en lo que queda de semana, salen unos ${m} al día.`}}
   else top={t:'Meta cumplida',p:'Ya has llegado a tu meta de la semana. Mantén la constancia con algo que te apetezca o descansa.'};
   if(hoy.length&&dia===hoyIso()) {const mh=minDia(h);top.p=`Hoy ya llevas ${mh} minuto${mh===1?'':'s'}. `+top.p}
