@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ejercicio diario</title>
 <meta name="description" content="Una app para registrar el ejercicio de cada día y recibir recomendaciones calculadas en el navegador. Se apuntan sesiones con tipo, minutos e intensidad, se ve el resumen de la semana en barras, la racha y el avance hacia una meta semanal. Paleta de cañón: coral, lavanda y ciruela casi negra. Cada persona entra con su email y sus datos se guardan en una base de datos. Diario de entrenamiento, registro de actividad física, workout log.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#d77b5a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
@@ -127,6 +128,14 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 <button type="button" id="c-desc" disabled>Descartar</button>
 </div>
 </div>
+<div id="recup" class="recup" role="region" aria-labelledby="r-tit" hidden tabindex="-1">
+<h3 id="r-tit">Para recuperar</h3>
+<p class="sub" id="r-sub"></p>
+<h4>Qué beber</h4><ul id="r-beber"></ul>
+<h4>Qué comer</h4><ul id="r-comer"></ul>
+<div class="r-btns"><button type="button" id="r-agua">Añadir 250 ml al medidor</button><button type="button" id="r-cerrar">Entendido</button></div>
+<small>Pautas generales para personas sanas. Ajústalas a tus alergias, tu dieta o lo que te indique tu médico o nutricionista.</small>
+</div>
 <form id="form">
 <div><span style="font-weight:600;font-size:15px" id="l-tipo">Tipo</span>
 <div class="tipos" id="tipos" role="group" aria-labelledby="l-tipo" style="margin-top:6px"></div></div>
@@ -166,14 +175,96 @@ li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-ite
 .col b{font-size:13px}
 .col.act span{color:var(--ink)}
 .aviso{font-size:14px;color:var(--soft);margin:16px 0 0}
+.m-form{display:flex;flex-wrap:wrap;gap:8px}
+.m-form input{flex:1 1 200px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.m-form button,.m-acc button{border:0;padding:0 16px;font-weight:700}
+#m-play{background:var(--track);color:#15050a}
+.m-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#m-guardar{background:var(--field);color:#fff}
+#m-cerrar{background:none;border:2px solid var(--line)!important;color:var(--ink)}
+.m-err{color:#b3261e;font-weight:600;margin:8px 0 0}
+.m-player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#15050a;margin-top:14px}
+.m-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.m-favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.m-fav{display:flex;align-items:center;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.m-fav button{border:0;background:none;border-radius:0;font-weight:600}
+.m-fav .m-n{padding:0 12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-fav .m-x{width:44px;color:var(--soft)}
+.m-fav .m-x:hover{background:var(--card);color:var(--ink)}
+.agua{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--card);border-radius:12px;padding:18px}
+@media(max-width:420px){.agua{grid-template-columns:1fr;justify-items:center;text-align:center}}
+#vaso{width:110px;height:auto;display:block;overflow:visible}
+#agua-nivel{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.ola{animation:ola 3.2s linear infinite}.ola2{animation:ola 4.6s linear infinite reverse}
+@keyframes ola{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+#gota{opacity:0}#gota.cae{animation:cae .7s ease-in}
+@keyframes cae{0%{opacity:1;transform:translateY(-36px)}85%{opacity:1}100%{opacity:0;transform:translateY(70px)}}
+.h-num{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:800;line-height:1}
+.h-num small{font-size:20px;color:var(--soft)}
+#h-extra{margin:6px 0 12px;font-size:15px;color:var(--soft)}
+.h-btns{display:flex;flex-wrap:wrap;gap:8px}
+.h-btns button{border:0;padding:0 14px;font-weight:700;background:var(--lila);color:#fff}
+.h-btns #h-menos{background:none;border:2px solid var(--line);color:var(--ink)}
+.h-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:15px;font-weight:600}
+.h-meta input{width:96px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.recup{background:var(--track);color:#15050a;border-radius:12px;padding:20px;margin-bottom:20px}
+.recup h3{font-size:26px}
+.recup .sub{margin:4px 0 12px;font-weight:600}
+.recup h4{margin:12px 0 4px;font-size:16px}
+.recup ul{margin:0;padding-left:20px;border:0;list-style:disc}
+.recup li{display:list-item;border:0;padding:2px 0}
+.recup .r-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.recup .r-btns button{border:0;padding:0 16px;font-weight:700;background:#15050a;color:#fff}
+.recup .r-btns #r-cerrar{background:none;border:2px solid #15050a;color:#15050a}
+.recup small{display:block;margin-top:10px;font-size:13px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;font-weight:600;max-width:calc(100% - 32px)}
 #toast button{background:var(--track);color:#15050a;border:0;font-weight:700;padding:0 14px}
 </style>
 <section aria-labelledby="t-rec">
+<h2 id="t-hid">Hidratación</h2>
+<div class="agua" role="group" aria-labelledby="t-hid" style="margin-bottom:32px">
+<svg id="vaso" viewBox="0 0 120 170" role="img" aria-labelledby="h-desc">
+<title id="h-desc">Vaso de agua</title>
+<defs><clipPath id="vclip"><path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z"/></clipPath></defs>
+<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="var(--bg)"/>
+<g clip-path="url(#vclip)"><g id="agua-nivel" style="transform:translateY(162px)">
+<path class="ola2" d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 V200 H0 Z" fill="#b79bc8"/>
+<path class="ola" d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 T150 10 T180 10 T210 10 V200 H0 Z" fill="#856098"/>
+</g></g>
+<path d="M16 14 H104 L93 156 Q92 162 85 162 H35 Q28 162 27 156 Z" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<path id="gota" d="M60 -2 C60 -2 52 10 52 15 A8 8 0 0 0 68 15 C68 10 60 -2 60 -2 Z" fill="#856098"/>
+</svg>
+<div>
+<p class="h-num" aria-live="polite"><span id="h-ml">0</span> <small>/ <span id="h-total">2000</span> ml</small></p>
+<p id="h-extra"></p>
+<div class="h-btns">
+<button type="button" data-ml="250">+ Vaso 250 ml</button>
+<button type="button" data-ml="500">+ Botella 500 ml</button>
+<button type="button" id="h-menos" data-ml="-250" aria-label="Quitar 250 ml">− 250</button>
+</div>
+<label class="h-meta">Meta base <input id="h-meta" type="number" min="500" max="8000" step="100" inputmode="numeric"> ml al día</label>
+</div>
+</div>
 <h2 id="t-rec">Recomendaciones</h2>
 <div class="recs" id="recs" aria-live="polite"></div>
 <h2 style="margin-top:32px">Últimos 7 días</h2>
 <div class="sem" id="sem"></div>
+<h2 style="margin-top:32px" id="t-mus">Música</h2>
+<form id="m-form" class="m-form" aria-labelledby="t-mus">
+<label for="m-url" class="vh">Enlace de YouTube</label>
+<input id="m-url" type="url" inputmode="url" placeholder="Pega un enlace de YouTube (vídeo o lista)" autocomplete="off">
+<button type="submit" id="m-play">Reproducir</button>
+</form>
+<p id="m-err" class="m-err" role="alert" hidden></p>
+<div id="m-player" class="m-player" hidden></div>
+<div id="m-acc" class="m-acc" hidden>
+<label for="m-nombre" class="vh">Nombre para guardarla</label>
+<input id="m-nombre" maxlength="40" placeholder="Nombre (p. ej. Correr)" autocomplete="off" style="flex:1 1 160px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink)">
+<button type="button" id="m-guardar">Guardar en favoritas</button>
+<button type="button" id="m-cerrar">Cerrar reproductor</button>
+<a id="m-abrir" href="#" target="_blank" rel="noopener" style="align-self:center;font-weight:600;color:var(--ink);padding:10px 4px">Abrir en YouTube</a>
+</div>
+<div id="m-favs" class="m-favs" aria-label="Música favorita"></div>
 <p class="aviso">Recomendaciones generales calculadas con tus registros en este navegador; no sustituyen el consejo de un médico o entrenador. Si notas dolor en el pecho, mareo o falta de aire fuera de lo normal, para y consulta.</p>
 </section>
 </div>
@@ -244,8 +335,10 @@ async function entrar(session){
   modo='nube';
   const nuevas=await migrar(new Set(r1.data.map(x=>String(x.id))));
   datos.ses=r1.data.map(fila).concat(nuevas);
-  const r2=await sb.from('perfiles').select('meta').eq('user_id',uid).maybeSingle();
+  const r2=await sb.from('perfiles').select('meta,meta_agua').eq('user_id',uid).maybeSingle();
   if(r2.data&&typeof r2.data.meta==='number')datos.meta=r2.data.meta;
+  if(r2.data&&typeof r2.data.meta_agua==='number')agua.meta=r2.data.meta_agua;
+  await cargarAgua();
   guardarLocal();pintar();estado('Guardado en tu base de datos: lo verás en cualquier dispositivo.');
 }
 // sube una vez las sesiones que ya estaban en este navegador
@@ -295,7 +388,7 @@ function recomendaciones(){
   else if(fzaDias<2&&!ayer.some(x=>T(x.tipo).g==='fuerza')) top={t:'Toca fuerza',p:`Esta semana llevas ${fzaDias} día${fzaDias===1?'':'s'} de fuerza. Lo habitual es buscar al menos dos, trabajando los grandes grupos musculares.`};
   else if(restan>0) {const m=Math.ceil(restan/Math.max(1,diasRest)/5)*5;top={t:`Unos ${m} minutos de cardio`,p:`Te faltan ${restan} minutos para tu meta semanal. Repartidos en lo que queda de semana, salen unos ${m} al día.`}}
   else top={t:'Meta cumplida',p:'Ya has llegado a tu meta de la semana. Mantén la constancia con algo que te apetezca o descansa.'};
-  if(hoy.length&&dia===hoyIso()) top.p=`Hoy ya llevas ${minDia(h)} minutos. `+top.p;
+  if(hoy.length&&dia===hoyIso()) {const mh=minDia(h);top.p=`Hoy ya llevas ${mh} minuto${mh===1?'':'s'}. `+top.p}
   r.push({...top,top:true});
 
   if(m14>0&&m7>m14*1.3&&m7-m14>30) r.push({t:'Sube poco a poco',p:`Esta semana suma ${m7} minutos frente a ${m14} la anterior. Aumentar de forma gradual reduce el riesgo de lesión.`});
@@ -327,13 +420,14 @@ function pintar(){
   $('pct').textContent=pct+' % de la meta';
   $('barra').style.width=Math.min(100,pct)+'%';
   $('racha').textContent=racha();$('semSes').textContent=R.ses;$('semFza').textContent=R.fzaDias;
+  pintarAgua();pintarRecup();
   $('recs').innerHTML=R.r.map(x=>`<div class="rec${x.top?' top':''}"><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>`).join('');
   const sem=[...Array(7)].map((_,i)=>suma(dia,i-6));
   const max=Math.max(30,...sem.map(minDia));
   $('sem').innerHTML=sem.map(s=>{const m=minDia(s);return`<div class="col${m?'':' vac'}${s===dia?' act':''}" title="${m} minutos"><b>${m||''}</b><i style="height:${Math.max(2,m/max*100)}%"></i><span>${parse(s).toLocaleDateString('es-ES',{weekday:'short'}).slice(0,2)}</span></div>`}).join('');
 }
 
-function aviso(msg,deshacer){ultimo=deshacer;$('toast-t').textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;ultimo=null},6000)}
+function aviso(msg,deshacer){ultimo=deshacer;$('deshacer').hidden=!deshacer;$('toast-t').textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;ultimo=null},6000)}
 function reset(){editando=null;$('f-nombre').value='';$('f-min').value='';$('f-rep').value='';$('f-nota').value='';$('f-btn').textContent='Guardar sesión';$('f-cancel').hidden=true}
 
 $('tipos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tipo=b.dataset.t;pintar()}});
@@ -343,7 +437,7 @@ $('form').addEventListener('submit',e=>{
   const min=Math.round(+$('f-min').value);if(!(min>0))return;
   const v={tipo,nombre:tipo==='otro'?$('f-nombre').value.trim():'',min,int:inten,rep:$('f-rep').value.trim(),nota:$('f-nota').value.trim()};
   if(editando){const old=datos.ses.find(x=>x.id===editando);const antes={...old};escribir({...old,...v});aviso('Sesión editada',()=>escribir(antes))}
-  else escribir({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dia,creada:Date.now(),...v});
+  else{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dia,creada:Date.now(),...v};escribir(n);if(dia===hoyIso())mostrarRecup(n)}
   reset();
 });
 $('f-cancel').addEventListener('click',reset);
@@ -383,7 +477,8 @@ $('c-fin').addEventListener('click',()=>{
   const seg=Math.round(trans()/1000);if(seg<1)return;
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const d=crono.dia||hoyIso();
-  escribir({id,dia:d,creada:Date.now(),tipo:crono.tipo||tipo,nombre:crono.nombre||'',min:Math.max(1,Math.round(seg/60)),int:crono.int||inten,rep:$('f-rep').value.trim(),nota:$('f-nota').value.trim(),seg});
+  const nueva={id,dia:d,creada:Date.now(),tipo:crono.tipo||tipo,nombre:crono.nombre||'',min:Math.max(1,Math.round(seg/60)),int:crono.int||inten,rep:$('f-rep').value.trim(),nota:$('f-nota').value.trim(),seg};
+  escribir(nueva);mostrarRecup(nueva);
   crono={inicio:null,acum:0,tipo:null,int:null,dia:null};gCrono();
   $('f-rep').value='';$('f-nota').value='';
   if(dia!==d){dia=d;pintar()}
@@ -396,6 +491,161 @@ $('c-desc').addEventListener('click',()=>{
 });
 setInterval(()=>{if(crono.inicio)$('c-tiempo').textContent=fmt(trans())},250);
 pintarCrono();
+
+// reproductor de YouTube (independiente del cronómetro); las favoritas se guardan en este navegador
+const MK=KEY+'-musica';
+let mus={favs:[],ultima:''},musActual=null;
+try{mus=Object.assign(mus,JSON.parse(localStorage.getItem(MK))||{})}catch(e){}
+const gMus=()=>{try{localStorage.setItem(MK,JSON.stringify(mus))}catch(e){}};
+function yt(u){
+  try{
+    const x=new URL(String(u).trim());
+    const h=x.hostname.replace(/^(www|m|music)\./,'');
+    let v=null,l=x.searchParams.get('list');
+    if(h==='youtu.be')v=x.pathname.slice(1).split('/')[0];
+    else if(h==='youtube.com'||h==='youtube-nocookie.com'){
+      if(x.pathname==='/watch')v=x.searchParams.get('v');
+      else{const m=x.pathname.match(/^\/(embed|shorts|live)\/([\w-]+)/);if(m&&m[2]!=='videoseries')v=m[2]}
+    }else return null;
+    const ok=t=>t&&/^[\w-]{6,64}$/.test(t);
+    if(!ok(v))v=null;if(!ok(l))l=null;
+    return v||l?{v,l}:null;
+  }catch(e){return null}
+}
+function reproducir(u){
+  const y=yt(u);
+  if(!y){$('m-err').textContent='Ese enlace no parece de YouTube. Copia la dirección de un vídeo o de una lista.';$('m-err').hidden=false;return}
+  $('m-err').hidden=true;
+  if(location.protocol==='file:'){$('m-err').textContent='YouTube no funciona con el archivo abierto desde tu ordenador. Usa la dirección de GitHub Pages.';$('m-err').hidden=false}
+  const q='rel=0&playsinline=1&autoplay=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(y.l?'&list='+y.l:'');
+  const src=y.v?'https://www.youtube.com/embed/'+y.v+'?'+q:'https://www.youtube.com/embed/videoseries?'+q;
+  const ver=y.v?'https://www.youtube.com/watch?v='+y.v+(y.l?'&list='+y.l:''):'https://www.youtube.com/playlist?list='+y.l;
+  $('m-abrir').href=ver;
+  const f=document.createElement('iframe');
+  f.referrerPolicy='strict-origin-when-cross-origin';
+  f.title='Reproductor de YouTube';
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
+  f.allowFullscreen=true;f.src=src;
+  $('m-player').replaceChildren(f);$('m-player').hidden=false;$('m-acc').hidden=false;
+  musActual=String(u).trim();mus.ultima=musActual;gMus();
+  const fav=mus.favs.find(x=>x.u===musActual);$('m-nombre').value=fav?fav.n:'';
+}
+function pintarFavs(){
+  $('m-favs').innerHTML=mus.favs.map((x,i)=>`<span class="m-fav"><button type="button" class="m-n" data-i="${i}" aria-label="Reproducir ${esc(x.n)}">${esc(x.n)}</button><button type="button" class="m-x" data-x="${i}" aria-label="Quitar ${esc(x.n)} de favoritas">×</button></span>`).join('');
+}
+$('m-form').addEventListener('submit',e=>{e.preventDefault();reproducir($('m-url').value)});
+$('m-guardar').addEventListener('click',()=>{
+  if(!musActual)return;
+  const n=$('m-nombre').value.trim()||'Lista '+(mus.favs.length+1);
+  const f=mus.favs.find(x=>x.u===musActual);
+  if(f)f.n=n;else mus.favs.push({n,u:musActual});
+  gMus();pintarFavs();aviso('Guardada en favoritas: '+n,null);
+});
+$('m-cerrar').addEventListener('click',()=>{$('m-player').replaceChildren();$('m-player').hidden=true;$('m-acc').hidden=true;musActual=null});
+$('m-favs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x!==undefined){const quit=mus.favs.splice(+b.dataset.x,1)[0];gMus();pintarFavs();aviso('Quitada: '+quit.n,()=>{mus.favs.push(quit);gMus();pintarFavs()})}
+  else{const f=mus.favs[+b.dataset.i];$('m-url').value=f.u;reproducir(f.u)}
+});
+$('m-url').value=mus.ultima||'';
+pintarFavs();
+
+// hidratación: ml por día y meta base; la meta del día sube con el ejercicio
+const AK=KEY+'-agua';
+let agua={hid:{},meta:2000};
+try{agua=Object.assign(agua,JSON.parse(localStorage.getItem(AK))||{})}catch(e){}
+const gAguaLocal=()=>{try{localStorage.setItem(AK,JSON.stringify(agua))}catch(e){}};
+const r50=n=>Math.round(n/50)*50;
+const FACT={1:.6,2:.8,3:1};
+const extraAgua=d=>deDia(d).reduce((a,x)=>a+r50(x.min/60*600*(FACT[x.int]||.8)),0);
+const fmtMl=n=>n.toLocaleString('es-ES');
+let llenoAvisado={};
+function pintarAgua(){
+  const ml=agua.hid[dia]||0,extra=extraAgua(dia),total=agua.meta+extra,f=Math.min(1,ml/total);
+  $('h-ml').textContent=fmtMl(ml);$('h-total').textContent=fmtMl(total);
+  $('h-extra').textContent=extra?`Incluye ${fmtMl(extra)} ml extra por tu ejercicio de ${dia===hoyIso()?'hoy':'ese día'}.`:'Bebe a lo largo del día, sin esperar a tener sed.';
+  $('agua-nivel').style.transform=`translateY(${162-f*150}px)`;
+  $('h-desc').textContent=`Vaso de agua lleno al ${Math.round(f*100)} %`;
+  $('h-menos').disabled=!ml;
+  if(document.activeElement!==$('h-meta'))$('h-meta').value=agua.meta;
+}
+const tAgua={};
+function guardarAgua(d){
+  gAguaLocal();
+  if(modo!=='nube')return;
+  clearTimeout(tAgua[d]);
+  tAgua[d]=setTimeout(async()=>{const{error}=await sb.from('hidratacion').upsert({user_id:uid,dia:d,ml:agua.hid[d]||0});if(error)fallo(error)},700);
+}
+async function cargarAgua(){
+  const{data,error}=await sb.from('hidratacion').select('dia,ml');
+  if(error){fallo(error);return}
+  const nube={};data.forEach(x=>nube[x.dia]=x.ml);
+  const subir=[];
+  for(const[d,ml]of Object.entries(agua.hid)){if(ml>(nube[d]||0)){nube[d]=ml;subir.push({user_id:uid,dia:d,ml})}}
+  agua.hid=nube;gAguaLocal();
+  if(subir.length){const r=await sb.from('hidratacion').upsert(subir);if(r.error)fallo(r.error)}
+}
+function beber(ml){
+  const antes=agua.hid[dia]||0,ahora=Math.max(0,Math.min(20000,antes+ml));
+  if(ahora===antes)return;
+  agua.hid[dia]=ahora;guardarAgua(dia);pintarAgua();
+  if(ml>0){const g=$('gota');g.classList.remove('cae');void g.getBBox();g.classList.add('cae')}
+  const total=agua.meta+extraAgua(dia);
+  if(antes<total&&ahora>=total&&!llenoAvisado[dia]){llenoAvisado[dia]=1;aviso('¡Meta de hidratación cumplida!',null)}
+}
+document.querySelectorAll('.h-btns button').forEach(b=>b.addEventListener('click',()=>beber(+b.dataset.ml)));
+$('h-meta').addEventListener('change',async()=>{
+  const v=Math.round(+$('h-meta').value);
+  if(v>=500&&v<=8000&&v!==agua.meta){agua.meta=v;gAguaLocal();
+    if(modo==='nube'){const{error}=await sb.from('perfiles').upsert({user_id:uid,meta_agua:v});if(error)fallo(error)}}
+  pintarAgua();
+});
+
+// recuperación: qué beber y comer según la última sesión terminada
+const RK=KEY+'-recup';
+let recupId=null;
+try{const g=JSON.parse(localStorage.getItem(RK));if(g&&Date.now()-g.t<3*3600e3)recupId=g.id}catch(e){}
+function consejo(x){
+  const t=T(x.tipo),g=t.g,m=x.min,i=x.int,nm=x.tipo==='otro'&&x.nombre?x.nombre:t.n;
+  const ml=Math.max(250,r50(m/60*600*(FACT[i]||.8)));
+  const electro=m>=60||(i===3&&m>=45);
+  const beber=[electro
+    ?`Unos ${fmtMl(ml)} ml con electrolitos en la próxima hora: bebida isotónica, o agua con una pizca de sal y un chorrito de zumo de limón o naranja.`
+    :`Unos ${fmtMl(ml)} ml de agua en la próxima hora, a sorbos.`];
+  if(x.tipo==='nadar')beber.push('En el agua se nota menos la sed, pero también sudas: bebe igualmente.');
+  if(electro&&m>=90)beber.push('Si has sudado mucho o hace calor, sigue bebiendo durante la tarde y vigila que la orina no sea oscura.');
+  let comer,cuando;
+  if(g==='fuerza'){cuando='En las 2 horas siguientes, algo con unos 20–30 g de proteína:';comer=[
+    'Batido de plátano y proteína: 1 plátano, 250 ml de leche o bebida vegetal y 1 cacito de proteína (o 150 g de yogur griego).',
+    'O yogur griego con fruta y un puñado de avena.',
+    'O huevos revueltos con tostada integral.']}
+  else if(g==='movilidad'||(m<30&&i<3)){cuando='No necesitas nada especial:';comer=[
+    'Tu siguiente comida habitual está bien.',
+    'Si tienes hambre antes, una pieza de fruta o un puñado de frutos secos.']}
+  else if(m>=60||i===3){cuando='Repón energía con carbohidratos y proteína en las 2 horas siguientes:';comer=[
+    'Batido de plátano y proteína si no vas a comer pronto.',
+    'Después, un plato de arroz, pasta o patata con pollo, atún, huevo o legumbres.',
+    'Añade fruta o verdura para reponer potasio.']}
+  else{cuando='Un snack con algo de proteína:';comer=[
+    'Yogur con fruta, o tostada con crema de cacahuete y plátano.',
+    'O un batido de plátano y proteína si vas a tardar en comer.']}
+  return{sub:`${nm} · ${m} min · ${INT[i]}${x.seg?' · '+fmt(x.seg*1000):''}`,beber,comer,cuando};
+}
+function pintarRecup(){
+  const x=recupId&&datos.ses.find(s=>s.id===recupId);
+  if(!x){$('recup').hidden=true;return}
+  const c=consejo(x);
+  $('r-sub').textContent=c.sub;
+  $('r-beber').innerHTML=c.beber.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('r-comer').innerHTML=`<li style="list-style:none;margin-left:-20px;font-weight:600">${esc(c.cuando)}</li>`+c.comer.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('recup').hidden=false;
+}
+function mostrarRecup(x){
+  recupId=x.id;try{localStorage.setItem(RK,JSON.stringify({id:x.id,t:Date.now()}))}catch(e){}
+  pintarRecup();setTimeout(()=>{$('recup').scrollIntoView({block:'nearest'});$('recup').focus({preventScroll:true})},50);
+}
+$('r-cerrar').addEventListener('click',()=>{recupId=null;try{localStorage.removeItem(RK)}catch(e){}pintarRecup()});
+$('r-agua').addEventListener('click',()=>{if(dia!==hoyIso()){dia=hoyIso();pintar()}beber(250)});
 
 pintar();conectar();
 }

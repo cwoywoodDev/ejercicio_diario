@@ -1,5 +1,5 @@
 // Permite abrir la app sin conexión. Sube VERSION si cambias archivos y quieres forzar la actualización.
-const VERSION = 'ejercicio-v1';
+const VERSION = 'ejercicio-v4';
 const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 

@@ -9,7 +9,7 @@ la app sigue funcionando y guarda en el navegador.
 |---|---|
 | `index.html` | La app completa |
 | `config.js` | URL y clave pública de tu proyecto de Supabase |
-| `schema.sql` | Tablas y reglas de seguridad de la base de datos |
+| `schema.sql` | Tablas (sesiones, perfiles, hidratación) y reglas de seguridad |
 | `manifest.webmanifest`, `icono-192.png`, `icono-512.png` | Permiten instalarla como app en el móvil |
 | `sw.js` | Hace que abra sin conexión |
 
@@ -67,13 +67,22 @@ desde la app instalada, porque cada una guarda su propia sesión.
 - **Registrar:** elige tipo (con **Otro** puedes escribir el nombre), minutos e intensidad y guarda.
 - **Cronómetro:** elige tipo e intensidad, pulsa **Iniciar**; puedes pausar; **Finalizar y guardar**
   crea la sesión con el tiempo exacto. Sigue contando aunque cierres la app.
+- **Música:** pega el enlace de un vídeo o una lista de YouTube y pulsa **Reproducir**. Ponle un
+  nombre y pulsa **Guardar en favoritas** para tenerla a mano (las favoritas se guardan en ese
+  navegador). Sigue sonando mientras usas el resto de la app; con la pantalla bloqueada el móvil
+  puede pausarla.
+- **Hidratación:** pulsa **+ Vaso** o **+ Botella** cada vez que bebas; el vaso se llena con una
+  animación. La meta del día suma automáticamente agua extra según el ejercicio registrado.
+- **Recuperación:** al terminar una sesión aparece qué beber (agua o electrolitos, y cuánto) y qué
+  comer (por ejemplo, un snack con proteína o un batido de plátano y proteína) según el tipo de
+  ejercicio, los minutos y la intensidad.
 - **Meta semanal:** cámbiala en la cabecera; se guarda en tu cuenta.
 - **Recomendaciones:** se calculan con tus registros (descanso, fuerza, minutos que faltan, variedad).
 
 ## Actualizar la app
 
 Cambia los archivos en GitHub. Si no ves los cambios en el móvil, sube el valor de `VERSION`
-en `sw.js` (por ejemplo `ejercicio-v2`) y vuelve a abrir la app dos veces.
+en `sw.js` (por ejemplo de `ejercicio-v2` a `ejercicio-v3`) y vuelve a abrir la app dos veces.
 
 ## Notas
 
